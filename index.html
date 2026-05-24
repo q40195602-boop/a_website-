@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مصر الرقمية - بيانات الخطوط</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- التنسيقات العامة للموقع --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+        }
+
+        /* --- شريط التنقل العلوي (Header) --- */
+        .main-header {
+            background-color: #701122; /* اللون النبيتي الداكن للهوية البصرية */
+            color: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 60px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .digital-egypt-text {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            color: #e0e0e0;
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+            font-weight: 400;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        /* --- الحاوية الرئيسية والتقسيم --- */
+        .main-container {
+            max-width: 1280px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 2.8fr 1.2fr; /* الكارت الكبير على اليسار والبحث على اليمين */
+            gap: 25px;
+        }
+
+        /* --- كارت البيانات الرئيسي --- */
+        .info-card {
+            background-color: #ffffff;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            padding: 24px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .card-header h2 {
+            color: #2d3748;
+            font-size: 1.35rem;
+            font-weight: 700;
+        }
+
+        /* شارة التوثيق الخضراء العلوية */
+        .badge-verified-top {
+            background-color: #e6f4ea;
+            color: #137333;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border: 1px solid #ceead6;
+        }
+
+        /* شبكة عرض الحقول الداخلية */
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        /* حقول تأخذ العرض الكامل للسطر */
+        .full-width {
+            grid-column: span 2;
+        }
+
+        /* الصندوق الخاص بكل حقل بيانات */
+        .data-item {
+            background-color: #f1f3f5;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* تنسيق الأجزاء الداخلية للحقل (العربي والإنجليزي) */
+        .field-side {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+
+        .field-side.en {
+            direction: ltr;
+            color: #4a5568;
+        }
+
+        .field-side.ar {
+            direction: rtl;
+            color: #2d3748;
+        }
+
+        .label {
+            color: #718096;
+            font-weight: 400;
+        }
+
+        .value {
+            font-weight: 600;
+            color: #1a202c;
+        }
+
+        /* حقل حالة الاستعلام النشط باللون الأخضر */
+        .status-active {
+            background-color: #edf7ed;
+            border-color: #c3e6cb;
+        }
+
+        .status-active .value {
+            color: #1e7e34;
+            font-weight: 700;
+        }
+
+        /* --- تنسيقات منطقة الخريطة المصغرة --- */
+        .map-container-layout {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding: 8px 16px !important;
+        }
+
+        .postal-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .mini-map {
+            width: 320px;
+            height: 120px;
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid #cbd5e0;
+        }
+
+        /* التوثيقات السفلية داخل الكارت */
+        .card-footer-badges {
+            margin-top: 20px;
+            display: flex;
+            gap: 12px;
+            border-top: 1px solid #edf2f7;
+            padding-top: 15px;
+        }
+
+        .badge-sub {
+            background-color: #e8f0fe;
+            color: #1a73e8;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            border: 1px solid #d2e3fc;
+        }
+
+        .badge-sub.ntra {
+            background-color: #e6f4ea;
+            color: #137333;
+            border-color: #ceead6;
+        }
+
+        /* --- كارت البحث والاستعلام الجانبي --- */
+        .search-card {
+            background-color: #ffffff;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            padding: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            height: fit-content;
+        }
+
+        .search-card h3 {
+            font-size: 1.1rem;
+            color: #2d3748;
+            margin-bottom: 15px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            outline: none;
+            text-align: left;
+        }
+
+        .input-group input:focus {
+            border-color: #701122;
+        }
+
+        .action-btn {
+            width: 100%;
+            background-color: #701122;
+            color: #ffffff;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .action-btn:hover {
+            background-color: #550c19;
+        }
+
+        /* --- التجاوب الكامل مع الهواتف الذكية (Responsive) --- */
+        @media (max-width: 992px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            .main-header {
+                flex-direction: column;
+                gap: 12px;
+                padding: 15px;
+                text-align: center;
+            }
+            .nav-links {
+                gap: 15px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .data-grid {
+                grid-template-columns: 1fr;
+            }
+            .full-width {
+                grid-column: span 1;
+            }
+            .data-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            .field-side {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .map-container-layout {
+                flex-direction: column !important;
+                align-items: stretch !important;
+            }
+            .mini-map {
+                width: 100%;
+                height: 140px;
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="logo-section">
+            <i class="fa-solid fa-building-columns fa-lg"></i> 
+            <span class="digital-egypt-text">مصر الرقمية | Digital Egypt</span>
+        </div>
+        <nav class="nav-links">
+            <a href="#" class="active">الرئيسية</a>
+            <a href="#">الخدمات</a>
+            <a href="#">عن البوابة</a>
+            <a href="#">المساعدة</a>
+        </nav>
+    </header>
+
+    <main class="container main-container">
+        
+        <section class="info-card">
+            <div class="card-header">
+                <h2>النتائج بحالات الخطوط</h2>
+                <span class="badge-verified-top"><i class="fa-solid fa-circle-check"></i> Verified, NTRA Audited</span>
+            </div>
+
+            <div class="data-grid">
+                
+                <div class="data-item full-width">
+                    <div class="field-side en">
+                        <i class="fa-solid fa-user"></i>
+                        <span class="label">Owner:</span>
+                        <span class="value">Maryam Emad Farag Fahmy Habil</span>
+                    </div>
+                    <div class="field-side ar">
+                        <span class="label">الاسم:</span>
+                        <span class="value">مريم عماد فرج فهمي هبيل</span>
+                    </div>
+                </div>
+
+                <div class="data-item">
+                    <div class="field-side en">
+                        <i class="fa-solid fa-venus-mars"></i>
+                        <span class="label">Gender:</span>
+                        <span class="value">Female</span>
+                    </div>
+                    <div class="field-side ar">
+                        <span class="label">الجنس:</span>
+                        <span class="value">أنثى</span>
+                    </div>
+                </div>
+
+                <div class="data-item">
+                    <div class="field-side en">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        <span class="label">Age:</span>
+                        <span class="value">19 Years Old</span>
+                    </div>
+                    <div class="field-side ar">
+                        <span class="label">العمر:</span>
+                        <span class="value">١٩ عاماً</span>
+                    </div>
+                </div>
+
+                <div class="data-item">
+                    <div class="field-side en">
+                        <i class="fa-solid fa-id-card"></i>
+                        <span class="label">National ID:</span>
+                        <span class="value">30704032103008</span>
+                    </div>
+                    <div class="field-side ar">
+                        <span class="label">الرقم القومي:</span>
+                        <span class="value">٣٠٧٠٤٠٣٢١٠٣٠٠٨</span>
+                    </div>
+                </div>
+
+                <div class="data-item">
+                    <div class="field-side en">
+                        <i class="fa-solid fa-cake-candles"></i>
+                        <span class="label">Birth Date:</span>
+                        <span class="value">03 / 04 / 2007</span>
+                    </div>
+                    <div class="field-side ar">
+                        <span class="label">تاريخ الميلاد:</span>
+                        <span class="value">٢٠٠٧ / ٠٤ / ٠٣</span>
+                    </div>
+                </div>
+
+                <div class="data-item full-width status-active">
+                    <div class="field-side en">
+                        <i class="fa-solid fa-circle-dot"></i>
+                        <span class="label">Query Status:</span>
+                        <span class="value">[Active]</span>
+                    </div>
+                    <div class="field-side ar">
+                        <span class="label">حالة الاستعلام:</span>
+                        <span class="value">[نشط]</span>
+                    </div>
+                </div>
+
+                <div class="data-item full-width">
+                    <div class="field-side en">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <span class="label">Location:</span>
+                        <span class="value">Giza, El Omraniya, Masraf El Kanisa St</span>
+                    </div>
+                    <div class="field-side ar">
+                        <span class="label">المحافظة/العنوان:</span>
+                        <span class="value">الجيزة - العمرانية - شارع مصرف الكنيسة</span>
+                    </div>
+                </div>
+
+                <div class="data-item full-width">
+                    <div class="field-side en">
+                        <i class="fa-solid fa-compass"></i>
+                        <span class="label">Map Coordinates:</span>
+                        <span class="value">[30.0131° N, 31.2089° E]</span>
+                    </div>
+                    <div class="field-side ar">
+                        <span class="label">إحداثيات الخريطة:</span>
+                        <span class="value">[٣٠.٠١٣١° شمالاً، ٣١.٢٠٨٩° شرقاً]</span>
+                    </div>
+                </div>
+
+                <div class="data-item">
+                    <div class="field-side en">
+                        <i class="fa-solid fa-network-wired"></i>
+                        <span class="label">Network:</span>
+                        <span class="value">Orange Egypt (602-01)</span>
+                    </div>
+                    <div class="field-side ar">
+                        <span class="label">الشبكة:</span>
+                        <span class="value">أورنج مصر (601-01)</span>
+                    </div>
+                </div>
+
+                <div class="data-item">
+                    <div class="field-side en">
+                        <i class="fa-solid fa-phone"></i>
+                        <span class="label">Line Type:</span>
+                        <span class="value">Voice Line</span>
+                    </div>
+                    <div class="field-side ar">
+                        <span class="label">نوع الخط:</span>
+                        <span class="value">خط صوتي</span>
+                    </div>
+                </div>
+
+                <div class="data-item full-width map-container-layout">
+                    <div class="postal-info">
+                        <div class="field-side en">
+                            <i class="fa-solid fa-envelope-open-text"></i>
+                            <span class="label">Postal Code:</span>
+                            <span class="value">12511</span>
+                        </div>
+                        <div class="field-side ar">
+                            <span class="label">الرمز البريدي:</span>
+                            <span class="value">١٢٥١١</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mini-map">
+                        <iframe 
+                            src="https://maps.google.com/maps?q=Suez,El%20Arbaeen&t=&z=13&ie=UTF8&iwloc=&output=embed" 
+                            width="100%" 
+                            height="120" 
+                            style="border:0;" 
+                            allowfullscreen="" 
+                            loading="lazy">
+                        </iframe>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="card-footer-badges">
+                <span class="badge-sub"><i class="fa-solid fa-user-shield"></i> Verified by Civil Registry</span>
+                <span class="badge-sub ntra"><i class="fa-solid fa-building-shield"></i> NTRA Registry</span>
+            </div>
+        </section>
+
+        <aside class="search-card">
+            <h3>إجراء استعلام جديد</h3>
+            <div class="input-group">
+                <input type="text" placeholder="01212241425" value="01212241425">
+            </div>
+            <button class="action-btn">استعلام (Action)</button>
+        </aside>
+
+    </main>
+
+</body>
+</html>
